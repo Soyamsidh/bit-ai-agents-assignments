@@ -144,7 +144,7 @@ def test_unexpected_exceptions_become_internal_errors_without_details(tool_conte
                for e in result.events)
 
 
-def test_agent_survives_a_failing_tool_and_records_attempts(make_app, settings) -> None:
+def test_agent_survives_a_failing_tool_and_records_attempts(make_app, settings, tmp_path) -> None:
     from dataclasses import replace
 
     app, llm = make_app([
@@ -155,7 +155,7 @@ def test_agent_survives_a_failing_tool_and_records_attempts(make_app, settings) 
 
     app = build_app(
         replace(settings, faults="check_timetable:timeout"),
-        llm=llm, memory=app.memory, retriever=app.retriever, log_dir=None,
+        llm=llm, memory=app.memory, retriever=app.retriever, log_dir=tmp_path / "logs",
         executor_options={"sleep": lambda s: None},
     )
     session = app.agent.new_session(RAVI)

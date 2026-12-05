@@ -19,7 +19,7 @@ build/
 voice_out/
 
 # Traces: auto-named traces are ignored; the five renamed ones (01_..05_) are kept
-logs/2*.json
+**/logs/2*.json
 
 # Submission output
 submission/
