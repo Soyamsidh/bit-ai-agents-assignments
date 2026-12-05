@@ -49,7 +49,7 @@ class Settings:
             log_dir=Path(os.getenv("SUPPORT_AGENT_LOG_DIR", root / "logs")),
             memory_db=os.getenv("SUPPORT_AGENT_MEMORY_DB", str(root / "memory.db")),
             llm_provider=os.getenv("LLM_PROVIDER", "offline").lower(),
-            llm_model=os.getenv("LLM_MODEL") or None,
+            llm_model=os.getenv("NEXUS_MODEL") or None,
             retriever=os.getenv("SUPPORT_AGENT_RETRIEVER", "vector").lower(),
             faults=os.getenv("SUPPORT_AGENT_FAULTS", ""),
             today=date.fromisoformat(today_value) if today_value else None,

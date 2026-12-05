@@ -8,7 +8,7 @@ sequenceDiagram
     participant Voice as voice/pipeline.py
     participant Agent as agent_loop/loop.py
     participant Router as agent_loop/router.py
-    participant LLM as llm/*
+    participant LLM as llm/nexus_client.py
     participant Exec as tools/executor.py
     participant Tools as tools/builtin.py
     participant Trace as logs/trace.py
@@ -35,7 +35,7 @@ sequenceDiagram
 flowchart TB
     CLI["cli.py / app.py<br/>wiring and commands"] --> Loop["agent_loop/loop.py<br/>reasoning-and-action loop"]
     Loop --> Router["agent_loop/router.py<br/>route + tool scoping"]
-    Loop --> LLM["llm/<br/>Anthropic, OpenAI, Gemini,<br/>offline, scripted"]
+    Loop --> LLM["llm/<br/>Nexus API client,<br/>offline, scripted"]
     Loop --> Exec["tools/executor.py<br/>validation, timeouts, retries"]
     Exec --> Tools["tools/builtin.py<br/>the ten tools"]
     Tools --> Guard["guardrails/access.py<br/>own records only"]
@@ -52,9 +52,9 @@ flowchart TB
 ## Key ideas
 
 **Provider-neutral history.** The loop stores messages in one shape
-(`messages.py`). Each client in `llm/` converts that shape to its provider's
-format. If the history is wrong (for example, a tool call without a result),
-real providers reject it.
+(`messages.py`). `llm/nexus_client.py` converts that shape to the Nexus Chat
+Completions format. If the history is wrong (for example, a tool call without a
+result), the API rejects it.
 
 **Tools never raise into the loop.** Tools raise `ToolError` subclasses. The
 executor turns every outcome into a `ToolResult`, which goes back to the model

@@ -4,6 +4,7 @@
     python -m support_agent voice --student BIT2023CS045 samples/audio/fee_question.wav
     python -m support_agent search "minimum attendance"
     python -m support_agent students
+    python -m support_agent ping
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     search.add_argument("--top-k", type=int, default=3)
 
     sub.add_parser("students", help="List the mock student ids.")
+    sub.add_parser("ping", help="Check the Nexus API connection with one short request.")
 
     args = parser.parse_args(argv)
     settings = Settings.from_env()
@@ -45,6 +47,22 @@ def main(argv: list[str] | None = None) -> int:
         for student_id in campus.student_ids():
             student = campus.get_student(student_id) or {}
             print(f"{student_id}  {student.get('name')}  ({student.get('department')})")
+        return 0
+
+    if args.command == "ping":
+        from support_agent.llm.base import LLMError
+        from support_agent.llm.factory import create_llm
+
+        try:
+            llm = create_llm(settings.llm_provider, settings.llm_model)
+            response = llm.complete("Reply with one short sentence.", [
+                {"role": "user", "content": "Say hello to a BIT student."}], [])
+        except LLMError as exc:
+            print(f"Connection failed: {exc}")
+            return 1
+        print(f"Provider: {settings.llm_provider}  Model: {getattr(llm, 'model', '-')}")
+        print(f"Endpoint: {getattr(llm, 'endpoint', '-')}")
+        print(f"Reply: {response.text}")
         return 0
 
     if args.command == "search":

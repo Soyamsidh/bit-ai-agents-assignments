@@ -10,8 +10,8 @@
 
 ## Problem
 
-With a real model, *"Am I ready for my exams?"* sometimes fails with a provider
-error saying a `tool_use` block has no matching `tool_result`. Other times the
+On the Nexus API, *"Am I ready for my exams?"* sometimes fails with an HTTP 400
+saying a tool call has no matching tool message. Other times the
 answer ignores one of the checks the model asked for.
 
 Separately, when the model keeps calling tools, the CLI crashes with
@@ -19,7 +19,7 @@ Separately, when the model keeps calling tools, the CLI crashes with
 
 Models can return several tool calls in one response. Read how `run_turn`
 handles `response.tool_calls`, and compare the history it builds with what
-`llm/anthropic_client.py` sends to the API.
+`llm/nexus_client.py` sends to the API.
 
 ## Required behaviour
 

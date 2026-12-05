@@ -87,9 +87,26 @@ The core project has no runtime dependencies. Optional extras:
 cp .env.example .env        # Windows: copy .env.example .env
 ```
 
-Leave `LLM_PROVIDER=offline` to explore without an API key. When you need real
-answers, set `LLM_PROVIDER` to `anthropic`, `openai` or `gemini` and add that
-provider's key. Never commit `.env`.
+The agent uses the **Nexus API** for real runs. Fill in `.env`:
+
+```bash
+LLM_PROVIDER=nexus
+NEXUS_API_KEY=your-nexus-api-key
+NEXUS_BASE_URL=https://nexusapi.navigatelabs.ai
+NEXUS_MODEL=model-name-from-your-nexus-account
+```
+
+The client is `src/support_agent/llm/nexus_client.py`. It sends
+`POST {NEXUS_BASE_URL}/chat/completions` with a Bearer token (no `/v1` in the
+base URL). Use only the Nexus API for this assignment; do not add other
+providers. To explore the code without a key, set `LLM_PROVIDER=offline`.
+Never commit `.env`.
+
+Check your Nexus setup:
+
+```bash
+python -m support_agent ping
+```
 
 **Check the starting state**
 
@@ -117,7 +134,7 @@ raise a ticket"* and then *"No, don't book it"*. The last one shows a bug.
 student-support-agent/
 ├── src/support_agent/
 │   ├── agent_loop/     loop.py (the agent), router.py (SPEC-10)
-│   ├── llm/            Anthropic, OpenAI-compatible, offline and scripted clients
+│   ├── llm/            Nexus client, offline and scripted stand-ins
 │   ├── tools/          tool definitions, registry, executor (SPEC-06), fault injection
 │   ├── rag/            chunker (SPEC-02), embedder, BM25 and retrievers (SPEC-05)
 │   ├── memory/         session, SQLite store, context window (SPEC-08)
@@ -173,7 +190,7 @@ Read [`docs/architecture.md`](docs/architecture.md) before you start.
    a cited policy query, a voice query, a multi-step query, an approval and a
    simulated failure.
 4. **`README.md` notes:** add a short "My notes" section at the end of this
-   file with the provider you used, sample commands and where your agent still fails.
+   file with the Nexus model you used, sample commands and where your agent still fails.
 5. **The submission package:**
 
    ```bash
@@ -187,7 +204,7 @@ Read [`docs/architecture.md`](docs/architecture.md) before you start.
 - `pytest` passes: the 8 existing-behaviour tests and all spec tests.
 - `ruff check .` passes.
 - Each spec's acceptance criteria are met, including the `DESIGN.md` notes.
-- The five traces come from a real model run.
+- The five traces come from a real run on the Nexus API.
 - You can explain and debug any part of the flow live.
 
 Formal LLM evaluations are not part of this assignment. Keep your traces clean:

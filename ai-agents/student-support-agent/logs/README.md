@@ -11,5 +11,5 @@ for each of these five scenarios** and delete the rest:
 | `04_approval.json` | An action that waits for, then gets, the student's approval |
 | `05_simulated_failure.json` | A tool failure handled without crashing (`SUPPORT_AGENT_FAULTS`) |
 
-Use a real model (`LLM_PROVIDER` other than `offline`) for these. The next
+Run these on the Nexus API (`LLM_PROVIDER=nexus`). The next
 module evaluates your system from these traces, so keep them unedited.
