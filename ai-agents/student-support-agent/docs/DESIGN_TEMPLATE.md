@@ -21,7 +21,7 @@ sentences on anything you changed from `docs/architecture.md`.
 
 ## 4. Per-spec plan
 
-For each spec, three to five lines:
+For each core spec, and each stretch spec you attempt, three to five lines:
 
 | Spec | Cause (bugs) or approach (features) | Files changed | Edge cases handled |
 |---|---|---|---|

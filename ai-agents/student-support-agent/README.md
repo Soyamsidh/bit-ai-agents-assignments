@@ -4,10 +4,10 @@ Bannari Amman Institute of Technology (BIT), Sathyamangalam | Batch 1
 
 | | |
 |---|---|
-| Release | 07 Dec 2026, 9:30 AM |
-| Submission | 10 Dec 2026, 9:30 PM (proposed) |
+| Release | Announced by your mentor |
+| Submission | 3 days after release, 9:30 PM (proposed) |
 | Level | Medium to hard |
-| Expected effort | 4 days |
+| Expected effort | 2 to 3 days (about 14 to 20 focused hours for the core) |
 | Focus | Prompting, RAG, voice AI, agent design, debugging |
 
 ## Your mission
@@ -28,18 +28,22 @@ in a pilot** and **six features the team still needs**. Your job is to fix and
 build them from the specifications in [`specs/`](specs/README.md), and to
 explain every change in a live viva.
 
-| Spec | Task | Type | Level |
-|---|---|---|---|
-| [SPEC-01](specs/SPEC-01-student-data-isolation.md) | A student can read another student's records | Bug | Medium |
-| [SPEC-02](specs/SPEC-02-chunking.md) | Chunking loses and mislabels policy text | Bug | Medium |
-| [SPEC-03](specs/SPEC-03-agent-loop.md) | Loop drops tool calls and crashes at the step limit | Bug | Hard |
-| [SPEC-04](specs/SPEC-04-approval.md) | Approval is misread and reused | Bug | Hard |
-| [SPEC-05](specs/SPEC-05-hybrid-retrieval.md) | Hybrid retrieval and grounded citations | Feature | Hard |
-| [SPEC-06](specs/SPEC-06-resilient-tools.md) | Validation, timeouts and retries for tools | Feature | Hard |
-| [SPEC-07](specs/SPEC-07-eligibility-workflow.md) | Deterministic exam eligibility workflow | Feature | Medium |
-| [SPEC-08](specs/SPEC-08-context-window.md) | Context window management | Feature | Hard |
-| [SPEC-09](specs/SPEC-09-voice-turn.md) | Robust voice turns | Feature | Medium |
-| [SPEC-10](specs/SPEC-10-routing.md) | Structured routing and escalation to humans | Feature | Medium |
+The work is split into a **core** of six specs that everyone must finish, and
+four **stretch** specs for extra credit. The stretch specs are independent, so
+skipping them breaks nothing in the core.
+
+| Spec | Task | Type | Level | Part |
+|---|---|---|---|---|
+| [SPEC-01](specs/SPEC-01-student-data-isolation.md) | A student can read another student's records | Bug | Medium | Core |
+| [SPEC-02](specs/SPEC-02-chunking.md) | Chunking loses and mislabels policy text | Bug | Medium | Core |
+| [SPEC-03](specs/SPEC-03-agent-loop.md) | Loop drops tool calls and crashes at the step limit | Bug | Hard | Core |
+| [SPEC-04](specs/SPEC-04-approval.md) | Approval is misread and reused | Bug | Hard | Core |
+| [SPEC-05](specs/SPEC-05-hybrid-retrieval.md) | Hybrid retrieval and grounded citations | Feature | Hard | Core |
+| [SPEC-06](specs/SPEC-06-resilient-tools.md) | Validation, timeouts and retries for tools | Feature | Hard | Core |
+| [SPEC-07](specs/SPEC-07-eligibility-workflow.md) | Deterministic exam eligibility workflow | Feature | Medium | Stretch |
+| [SPEC-08](specs/SPEC-08-context-window.md) | Context window management | Feature | Hard | Stretch |
+| [SPEC-09](specs/SPEC-09-voice-turn.md) | Robust voice turns | Feature | Medium | Stretch |
+| [SPEC-10](specs/SPEC-10-routing.md) | Structured routing and escalation to humans | Feature | Medium | Stretch |
 
 All data is mock data. The policy documents are written for this exercise and
 are not official BIT rules.
@@ -150,20 +154,28 @@ student-support-agent/
 ├── tests/              existing-behaviour tests and one test file per spec
 ├── docs/               architecture guide and DESIGN template
 ├── samples/audio/      offline voice inputs
-├── logs/               your five submitted traces
+├── logs/               your submitted traces
 └── scripts/            submission packaging
 ```
 
 Read [`docs/architecture.md`](docs/architecture.md) before you start.
 
-## 3. Proposed 4-day plan
+## 3. Proposed 2 to 3-day plan
 
-| Day | Specs | Checkpoint |
+| Day | Work | Checkpoint |
 |---|---|---|
-| 1 (07 Dec) | Set up, `DESIGN.md`, SPEC-02, SPEC-05, SPEC-01 | Policy questions return correct, cited answers |
-| 2 (08 Dec) | SPEC-03, SPEC-07, SPEC-10 | A multi-tool request works end to end |
-| 3 (09 Dec) | SPEC-04, SPEC-06, SPEC-08 | Approvals, failures and long chats are safe |
-| 4 (10 Dec) | SPEC-09, traces, README, testing | All tests pass; five traces saved |
+| 1 | Set up, `DESIGN.md`, SPEC-01, SPEC-02, SPEC-03, SPEC-04 | All four bugs fixed; their tests pass |
+| 2 | SPEC-05, SPEC-06, four core traces, README notes | Core tests pass; core traces saved |
+| 3 (optional) | Stretch specs in any order (SPEC-07, SPEC-10, SPEC-09, SPEC-08), voice trace | Extra credit; submit by the deadline either way |
+
+If you finish the core on Day 2, you may submit then. Day 3 is for stretch work
+and buffer.
+
+Run only the core tests while you work on the core:
+
+```bash
+pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_spec_01*.py tests/test_spec_02*.py tests/test_spec_03*.py tests/test_spec_04*.py tests/test_spec_05*.py tests/test_spec_06*.py
+```
 
 ## 4. Rules
 
@@ -182,13 +194,13 @@ Read [`docs/architecture.md`](docs/architecture.md) before you start.
   and you must explain the trace and fix it **without** an AI assistant.
 - **No secrets.** Never commit API keys, `.env`, `memory.db` or virtual environments.
 
-## 5. Deliverables (due 10 Dec 2026, 9:30 PM)
+## 5. Deliverables (due 3 days after release, 9:30 PM)
 
 1. **Your repository**, with your commit history.
 2. **`DESIGN.md`**, filled in from the template.
-3. **Five traces in `logs/`**, named as in [`logs/README.md`](logs/README.md):
-   a cited policy query, a voice query, a multi-step query, an approval and a
-   simulated failure.
+3. **Four core traces in `logs/`**, named as in [`logs/README.md`](logs/README.md):
+   a cited policy query, a multi-step query, an approval and a simulated
+   failure. A voice trace is extra credit with SPEC-09.
 4. **`README.md` notes:** add a short "My notes" section at the end of this
    file with the Nexus model you used, sample commands and where your agent still fails.
 5. **The submission package:**
@@ -201,10 +213,13 @@ Read [`docs/architecture.md`](docs/architecture.md) before you start.
 
 ## 6. Definition of done
 
-- `pytest` passes: the 8 existing-behaviour tests and all spec tests.
+- The core tests pass: the existing-behaviour tests, the Nexus client tests
+  and the tests for SPEC-01 to SPEC-06 (command in section 3).
+- The tests pass for every stretch spec you claim. Unclaimed stretch tests may
+  still fail.
 - `ruff check .` passes.
-- Each spec's acceptance criteria are met, including the `DESIGN.md` notes.
-- The five traces come from a real run on the Nexus API.
+- Each completed spec's acceptance criteria are met, including the `DESIGN.md` notes.
+- The four core traces come from a real run on the Nexus API.
 - You can explain and debug any part of the flow live.
 
 Formal LLM evaluations are not part of this assignment. Keep your traces clean:

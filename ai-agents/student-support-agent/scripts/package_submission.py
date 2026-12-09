@@ -27,6 +27,13 @@ EXCLUDED_PARTS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv"
 EXCLUDED_SUFFIXES = {".pyc", ".db", ".sqlite"}
 
 
+REQUIRED_TRACES = (
+    "01_rag_policy_query.json",
+    "03_multi_step_tools.json",
+    "04_approval.json",
+    "05_simulated_failure.json",
+)
+
 def run(command: list[str]) -> tuple[int, str]:
     completed = subprocess.run(
         command, cwd=PROJECT, capture_output=True, text=True, check=False
@@ -90,8 +97,10 @@ def main() -> int:
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(f"\nCreated {archive.relative_to(PROJECT)} (sha256 {digest[:12]}...)")
-    if len(traces) < 5:
-        print(f"Warning: found {len(traces)} of 5 required traces in logs/ (see logs/README.md).")
+    missing = [name for name in REQUIRED_TRACES if name not in traces]
+    if missing:
+        names = ", ".join(missing)
+        print(f"Warning: missing required traces in logs/: {names} (see logs/README.md).")
     return 0
 
 

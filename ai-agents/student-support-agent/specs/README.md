@@ -4,18 +4,21 @@ Each file in this folder is one task. A spec says **what** the system must do,
 not how to build it. You decide the design, write it down, and prove it with the
 tests.
 
-| Spec | Type | Level | Area | Suggested day |
-|---|---|---|---|---|
-| [SPEC-01](SPEC-01-student-data-isolation.md) | Bug | Medium | Guardrails | 1 |
-| [SPEC-02](SPEC-02-chunking.md) | Bug | Medium | RAG | 1 |
-| [SPEC-03](SPEC-03-agent-loop.md) | Bug | Hard | Agent loop | 2 |
-| [SPEC-04](SPEC-04-approval.md) | Bug | Hard | Human approval | 3 |
-| [SPEC-05](SPEC-05-hybrid-retrieval.md) | Feature | Hard | RAG and grounding | 1 |
-| [SPEC-06](SPEC-06-resilient-tools.md) | Feature | Hard | Failure recovery | 3 |
-| [SPEC-07](SPEC-07-eligibility-workflow.md) | Feature | Medium | Workflows | 2 |
-| [SPEC-08](SPEC-08-context-window.md) | Feature | Hard | Memory | 3 |
-| [SPEC-09](SPEC-09-voice-turn.md) | Feature | Medium | Voice | 4 |
-| [SPEC-10](SPEC-10-routing.md) | Feature | Medium | Prompting and routing | 2 |
+SPEC-01 to SPEC-06 are the **core** and are required. SPEC-07 to SPEC-10 are
+**stretch** specs for extra credit; each one is independent of the others.
+
+| Spec | Type | Level | Area | Part | Suggested day |
+|---|---|---|---|---|---|
+| [SPEC-01](SPEC-01-student-data-isolation.md) | Bug | Medium | Guardrails | Core | 1 |
+| [SPEC-02](SPEC-02-chunking.md) | Bug | Medium | RAG | Core | 1 |
+| [SPEC-03](SPEC-03-agent-loop.md) | Bug | Hard | Agent loop | Core | 1 |
+| [SPEC-04](SPEC-04-approval.md) | Bug | Hard | Human approval | Core | 1 |
+| [SPEC-05](SPEC-05-hybrid-retrieval.md) | Feature | Hard | RAG and grounding | Core | 2 |
+| [SPEC-06](SPEC-06-resilient-tools.md) | Feature | Hard | Failure recovery | Core | 2 |
+| [SPEC-07](SPEC-07-eligibility-workflow.md) | Feature | Medium | Workflows | Stretch | 3 |
+| [SPEC-08](SPEC-08-context-window.md) | Feature | Hard | Memory | Stretch | 3 |
+| [SPEC-09](SPEC-09-voice-turn.md) | Feature | Medium | Voice | Stretch | 3 |
+| [SPEC-10](SPEC-10-routing.md) | Feature | Medium | Prompting and routing | Stretch | 3 |
 
 ## How to work on a spec
 
