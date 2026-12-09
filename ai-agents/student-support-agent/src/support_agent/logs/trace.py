@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-TRACE_SCHEMA_VERSION = "1.0"
+TRACE_SCHEMA_VERSION = "1.1"
 
 
 class TurnTrace:
@@ -44,7 +44,13 @@ class Tracer:
         self.records: list[dict[str, Any]] = []
 
     def start(
-        self, *, student_id: str, session_id: str, user_input: str, prompt_version: str
+        self,
+        *,
+        student_id: str,
+        session_id: str,
+        user_input: str,
+        prompt_version: str,
+        llm: dict[str, Any] | None = None,
     ) -> TurnTrace:
         data: dict[str, Any] = {
             "schema_version": TRACE_SCHEMA_VERSION,
@@ -53,6 +59,7 @@ class Tracer:
             "student_id": student_id,
             "started_at": _now(),
             "prompt_version": prompt_version,
+            "llm": llm or {},
             "user_input": user_input,
             "route": None,
             "events": [],

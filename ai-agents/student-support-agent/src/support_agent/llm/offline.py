@@ -29,6 +29,8 @@ _POLICY_WORDS = ("rule", "policy", "allowed", "how", "what", "can i", "deadline"
 
 
 class OfflineLLM:
+    provider = "offline"
+
     def __init__(self) -> None:
         self._ids = itertools.count(1)
 

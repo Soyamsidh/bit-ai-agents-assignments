@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"Provider: {settings.llm_provider}  Model: {getattr(llm, 'model', '-')}")
         print(f"Endpoint: {getattr(llm, 'endpoint', '-')}")
+        print(f"Response id: {response.response_id or '-'}")
         print(f"Reply: {response.text}")
         return 0
 

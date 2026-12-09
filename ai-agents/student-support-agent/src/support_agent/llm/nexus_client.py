@@ -22,6 +22,8 @@ DEFAULT_BASE_URL = "https://nexusapi.navigatelabs.ai"
 
 
 class NexusClient:
+    provider = "nexus"
+
     def __init__(
         self,
         model: str | None = None,
@@ -141,4 +143,6 @@ def parse_response(data: dict[str, Any]) -> LLMResponse:
         tool_calls=calls,
         stop_reason=choice.get("finish_reason") or "stop",
         usage=data.get("usage") or {},
+        response_id=data.get("id"),
+        model=data.get("model"),
     )

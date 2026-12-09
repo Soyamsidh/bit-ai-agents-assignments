@@ -49,3 +49,12 @@ def post_json(
         raise LLMError(f"HTTP {exc.code} from {url}: {detail}") from exc
     except (urllib.error.URLError, TimeoutError) as exc:
         raise LLMError(f"Could not reach {url}: {exc}") from exc
+
+
+def llm_info(llm: object) -> dict[str, str | None]:
+    """Describe the model client for traces: which provider, model and endpoint ran the turn."""
+    return {
+        "provider": getattr(llm, "provider", type(llm).__name__),
+        "model": getattr(llm, "model", None),
+        "endpoint": getattr(llm, "endpoint", None),
+    }

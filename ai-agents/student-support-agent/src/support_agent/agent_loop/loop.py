@@ -22,7 +22,7 @@ from support_agent.guardrails.approval import (
     describe_action,
     parse_decision,
 )
-from support_agent.llm.base import LLMClient
+from support_agent.llm.base import LLMClient, llm_info
 from support_agent.logs.trace import Tracer, TurnTrace
 from support_agent.memory.context import fit_history
 from support_agent.memory.session import Session
@@ -92,6 +92,7 @@ class Agent:
             session_id=session.session_id,
             user_input=user_text,
             prompt_version=self.system_prompt.version,
+            llm=llm_info(self.llm),
         )
         ctx = self._tool_context(session, trace)
         tools_used: list[str] = []
@@ -120,6 +121,8 @@ class Agent:
                 text=response.text,
                 tool_calls=[c.to_dict() for c in response.tool_calls],
                 usage=response.usage,
+                response_id=response.response_id,
+                model=response.model,
             )
             if not response.tool_calls:
                 reply = response.text or ""

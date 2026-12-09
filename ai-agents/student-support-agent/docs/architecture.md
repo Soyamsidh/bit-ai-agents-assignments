@@ -68,8 +68,14 @@ talked out of a prompt, not out of an `if` statement.
 `PendingAction` on the session, and the turn ends with `awaiting_approval`. The
 student's next message is read as yes or no before anything else happens.
 
-**Deterministic tests.** `llm/scripted.py` replays fixed model responses, so
-every test runs offline and gives the same result each time.
+**Deterministic tests, live proof.** `llm/scripted.py` replays fixed model
+responses, so the spec tests run offline and give the same result each time.
+Separately, `tests/live/` (`pytest -m nexus`) calls the real Nexus API.
+
+**Nexus provenance in traces.** Each trace has an `llm` block (provider, model,
+endpoint) from `llm_info()` in `llm/base.py`, and each `llm_call` event carries
+the `response_id` and `model` from the Nexus response. `scripts/check_traces.py`
+uses these to confirm a submitted trace really ran on Nexus.
 
 ## Tools
 

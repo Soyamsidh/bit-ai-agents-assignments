@@ -2,9 +2,9 @@
 
     python scripts/package_submission.py <your-roll-number>
 
-Runs the tests and Ruff, then writes submission/submitted.zip and
-submission/submission-manifest.json. Packaging works even if some tests fail;
-the manifest records the results.
+Runs the tests, Ruff, the live Nexus checks (`pytest -m nexus`) and the trace
+checker, then writes submission/submitted.zip and submission/submission-manifest.json.
+Packaging works even if some checks fail; the manifest records the results.
 """
 
 from __future__ import annotations
@@ -25,14 +25,6 @@ INCLUDE = [
 ]
 EXCLUDED_PARTS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv"}
 EXCLUDED_SUFFIXES = {".pyc", ".db", ".sqlite"}
-
-
-REQUIRED_TRACES = (
-    "01_rag_policy_query.json",
-    "03_multi_step_tools.json",
-    "04_approval.json",
-    "05_simulated_failure.json",
-)
 
 def run(command: list[str]) -> tuple[int, str]:
     completed = subprocess.run(
@@ -60,6 +52,12 @@ def main() -> int:
     print("Running tests...")
     test_code, test_output = run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider"])
     print(test_output.splitlines()[-1] if test_output else "(no output)")
+    print("Running the live Nexus checks (pytest -m nexus)...")
+    nexus_code, nexus_output = run([sys.executable, "-m", "pytest", "-m", "nexus"])
+    print(nexus_output.splitlines()[-1] if nexus_output else "(no output)")
+    print("Checking traces...")
+    traces_code, traces_output = run([sys.executable, "scripts/check_traces.py"])
+    print(traces_output)
     print("Running Ruff...")
     ruff_code, ruff_output = run([sys.executable, "-m", "ruff", "check", "."])
     print(ruff_output.splitlines()[-1] if ruff_output else "(no output)")
@@ -88,6 +86,10 @@ def main() -> int:
         "checks": {
             "pytest_passed": test_code == 0,
             "pytest_summary": test_output.splitlines()[-1] if test_output else "",
+            "nexus_live_passed": nexus_code == 0,
+            "nexus_live_summary": nexus_output.splitlines()[-1] if nexus_output else "",
+            "traces_valid": traces_code == 0,
+            "trace_report": traces_output.splitlines(),
             "ruff_passed": ruff_code == 0,
         },
         "traces": traces,
@@ -97,10 +99,10 @@ def main() -> int:
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(f"\nCreated {archive.relative_to(PROJECT)} (sha256 {digest[:12]}...)")
-    missing = [name for name in REQUIRED_TRACES if name not in traces]
-    if missing:
-        names = ", ".join(missing)
-        print(f"Warning: missing required traces in logs/: {names} (see logs/README.md).")
+    if nexus_code != 0:
+        print("Warning: the live Nexus checks failed. Fix your .env and run `pytest -m nexus`.")
+    if traces_code != 0:
+        print("Warning: some traces are missing or invalid. Run `python scripts/check_traces.py`.")
     return 0
 
 

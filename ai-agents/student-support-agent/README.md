@@ -28,6 +28,10 @@ in a pilot** and **six features the team still needs**. Your job is to fix and
 build them from the specifications in [`specs/`](specs/README.md), and to
 explain every change in a live viva.
 
+Everything runs on the **Nexus API**. Connecting the agent to Nexus is required
+before any spec, and it is checked automatically: live tests call the real API,
+and every submitted trace must record a Nexus model call (section 1).
+
 The work is split into a **core** of six specs that everyone must finish, and
 four **stretch** specs for extra credit. The stretch specs are independent, so
 skipping them breaks nothing in the core.
@@ -106,17 +110,32 @@ base URL). Use only the Nexus API for this assignment; do not add other
 providers. To explore the code without a key, set `LLM_PROVIDER=offline`.
 Never commit `.env`.
 
-Check your Nexus setup:
+**Connect to Nexus (required)**
+
+Check the connection, then run the live Nexus checks:
 
 ```bash
-python -m support_agent ping
+python -m support_agent ping      # prints the provider, endpoint, response id and a reply
+pytest -m nexus                   # 4 live checks against the real Nexus API
 ```
+
+`pytest -m nexus` makes a few real, billable requests. It checks that:
+
+1. the endpoint is `https://nexusapi.navigatelabs.ai/chat/completions`;
+2. Nexus answers a simple request and returns a response id;
+3. the agent calls a record tool (`check_fee_status`) through Nexus, and its
+   trace records the Nexus provider and a response id for every model call;
+4. the agent calls `search_policy` through Nexus for a policy question.
+
+These checks must pass before you submit. They fail, rather than skip, when
+`NEXUS_API_KEY` or `NEXUS_MODEL` is missing. A plain `pytest` run leaves them
+out, so the spec tests stay fast and free.
 
 **Check the starting state**
 
 ```bash
 pytest tests/test_existing_behavior.py     # 8 tests: all pass
-pytest                                     # most spec tests fail: that is your work
+pytest                                     # offline tests; most spec tests fail: that is your work
 ruff check .                               # passes
 ```
 
@@ -138,7 +157,7 @@ raise a ticket"* and then *"No, don't book it"*. The last one shows a bug.
 student-support-agent/
 ├── src/support_agent/
 │   ├── agent_loop/     loop.py (the agent), router.py (SPEC-10)
-│   ├── llm/            Nexus client, offline and scripted stand-ins
+│   ├── llm/            Nexus API client, offline and scripted stand-ins
 │   ├── tools/          tool definitions, registry, executor (SPEC-06), fault injection
 │   ├── rag/            chunker (SPEC-02), embedder, BM25 and retrievers (SPEC-05)
 │   ├── memory/         session, SQLite store, context window (SPEC-08)
@@ -151,11 +170,12 @@ student-support-agent/
 ├── prompts/            versioned prompts (system_v1, router_v1)
 ├── data/               mock students, timetable and policy documents
 ├── specs/              the ten task specifications
-├── tests/              existing-behaviour tests and one test file per spec
+├── tests/              existing-behaviour tests, one test file per spec,
+│                       live/ (Nexus API checks, `pytest -m nexus`)
 ├── docs/               architecture guide and DESIGN template
 ├── samples/audio/      offline voice inputs
 ├── logs/               your submitted traces
-└── scripts/            submission packaging
+└── scripts/            check_traces.py (Nexus trace checker), submission packaging
 ```
 
 Read [`docs/architecture.md`](docs/architecture.md) before you start.
@@ -164,8 +184,8 @@ Read [`docs/architecture.md`](docs/architecture.md) before you start.
 
 | Day | Work | Checkpoint |
 |---|---|---|
-| 1 | Set up, `DESIGN.md`, SPEC-01, SPEC-02, SPEC-03, SPEC-04 | All four bugs fixed; their tests pass |
-| 2 | SPEC-05, SPEC-06, four core traces, README notes | Core tests pass; core traces saved |
+| 1 | Set up, connect to Nexus (`ping`, `pytest -m nexus`), `DESIGN.md`, SPEC-01 to SPEC-04 | Nexus checks pass; all four bugs fixed |
+| 2 | SPEC-05, SPEC-06, four core traces on Nexus, README notes | Core tests pass; `check_traces.py` passes |
 | 3 (optional) | Stretch specs in any order (SPEC-07, SPEC-10, SPEC-09, SPEC-08), voice trace | Extra credit; submit by the deadline either way |
 
 If you finish the core on Day 2, you may submit then. Day 3 is for stretch work
@@ -174,13 +194,16 @@ and buffer.
 Run only the core tests while you work on the core:
 
 ```bash
-pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_spec_01*.py tests/test_spec_02*.py tests/test_spec_03*.py tests/test_spec_04*.py tests/test_spec_05*.py tests/test_spec_06*.py
+pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_trace_checker.py tests/test_spec_01*.py tests/test_spec_02*.py tests/test_spec_03*.py tests/test_spec_04*.py tests/test_spec_05*.py tests/test_spec_06*.py
 ```
 
 ## 4. Rules
 
 - **Specs first.** Plan each spec in `DESIGN.md` (copy
   [`docs/DESIGN_TEMPLATE.md`](docs/DESIGN_TEMPLATE.md)) before you code it.
+- **Nexus only.** Use the provided Nexus client, `NEXUS_BASE_URL` and your own
+  `NEXUS_API_KEY`. Do not add other model providers or point the base URL
+  anywhere else. Traces from other providers fail the trace check.
 - **No black-box frameworks.** Do not add LangChain, LlamaIndex, CrewAI or
   similar. Keep the loop, retrieval and state management in your own code.
 - **Do not weaken the tests.** Do not edit or delete the provided tests. Add
@@ -200,7 +223,8 @@ pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_spe
 2. **`DESIGN.md`**, filled in from the template.
 3. **Four core traces in `logs/`**, named as in [`logs/README.md`](logs/README.md):
    a cited policy query, a multi-step query, an approval and a simulated
-   failure. A voice trace is extra credit with SPEC-09.
+   failure. A voice trace is extra credit with SPEC-09. Run them on Nexus and
+   check them with `python scripts/check_traces.py`.
 4. **`README.md` notes:** add a short "My notes" section at the end of this
    file with the Nexus model you used, sample commands and where your agent still fails.
 5. **The submission package:**
@@ -209,7 +233,9 @@ pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_spe
    python scripts/package_submission.py <your-roll-number>
    ```
 
-   Upload `submission/submitted.zip` and `submission/submission-manifest.json`.
+   It also runs `pytest -m nexus` and the trace checker, and records both
+   results in the manifest. Upload `submission/submitted.zip` and
+   `submission/submission-manifest.json`.
 
 ## 6. Definition of done
 
@@ -219,7 +245,9 @@ pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_spe
   still fail.
 - `ruff check .` passes.
 - Each completed spec's acceptance criteria are met, including the `DESIGN.md` notes.
-- The four core traces come from a real run on the Nexus API.
+- `pytest -m nexus` passes with your own Nexus key and model.
+- `python scripts/check_traces.py` passes: the four core traces come from real
+  runs on the Nexus API, with the Nexus endpoint and a response id for every model call.
 - You can explain and debug any part of the flow live.
 
 Formal LLM evaluations are not part of this assignment. Keep your traces clean:

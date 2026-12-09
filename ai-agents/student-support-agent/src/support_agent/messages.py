@@ -35,6 +35,8 @@ class LLMResponse:
     tool_calls: list[ToolCall] = field(default_factory=list)
     stop_reason: str = "end_turn"
     usage: dict[str, int] = field(default_factory=dict)
+    response_id: str | None = None  # the provider's id for this response (Nexus: "id")
+    model: str | None = None  # the model that actually answered, as the provider reports it
 
 
 def user_message(text: str) -> dict[str, Any]:

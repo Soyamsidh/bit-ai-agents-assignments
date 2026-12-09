@@ -32,6 +32,8 @@ class RecordedCall:
 
 
 class ScriptedLLM:
+    provider = "scripted"
+
     def __init__(self, script: list[ScriptItem]) -> None:
         self.script = list(script)
         self.calls: list[RecordedCall] = []
